@@ -1,0 +1,12 @@
+The Double-Charge Finder (Google Sheets)
+Paste in E2:
+=LET(d,FILTER(A2:C,B2:B<>""),IFERROR(SORT(FILTER(d,MAP(INDEX(d,,2),INDEX(d,,3),LAMBDA(v,a,COUNTIFS(INDEX(d,,2),v,INDEX(d,,3),a)>1))),2,TRUE,1,TRUE),"No duplicate charges"))
+A Date, B Vendor, C Amount:
+2026-03-03 Netflix 15.49
+2026-03-04 Netflix 15.49
+2026-03-05 Spotify 15.49
+2026-03-06 Netflix 6.99
+2026-03-07 Gym 40.00
+Spills only the two Netflix 15.49 rows; Spotify (same price, other vendor) and Netflix 6.99 stay out.
+USE: month-end, 800-row card export: one paste replaces an hour eyeballing sorted lists, listing each vendor+amount charged twice+; pairs 1-2 days apart = dispute, monthly repeats = subscription.
+CHECK: #REF! = spill blocked, clear cells under/right of E2. Header row 1, data A2:C only; extra column shifts INDEX. Text amounts won't pair with numeric twins: Format>Number. Blank vendors drop out; blank amounts pair as repeat $0: fill/delete. Text dates sort wrong. Semicolon locale: commas become semicolons.

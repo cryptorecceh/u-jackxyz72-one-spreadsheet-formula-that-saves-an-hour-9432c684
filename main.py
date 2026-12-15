@@ -67,8 +67,11 @@ def spill(rows):
     whose vendor+amount pair occurs more than once, sort by
     vendor then date; no matches gives the IFERROR text."""
     data = [r for r in rows if r[1] != ""]
-    kept = [r for r in data
-            if sum(1 for x in data if x[1] == r[1] and x[2] == r[2]) > 1]
+    counts = {}
+    for row in data:
+        key = (row[1], row[2])
+        counts[key] = counts.get(key, 0) + 1
+    kept = [r for r in data if counts[(r[1], r[2])] > 1]
     kept.sort(key=lambda r: (r[1], r[0]))
     return kept if kept else "No duplicate charges"
 
@@ -91,6 +94,10 @@ def check():
               ("2026-03-05", "C", None), ("2026-03-06", "C", None)]
     if spill(blanks) != blanks[2:]:
         problems.append("blank-vendor drop / blank-amount pair wrong")
+    triple = [("2026-03-03", "D", 5.0), ("2026-03-04", "D", 5.0),
+              ("2026-03-05", "D", 5.0)]
+    if spill(triple) != triple:
+        problems.append("triple charge must spill all three rows")
     return problems
 
 
